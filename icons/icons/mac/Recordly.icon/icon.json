@@ -1,8 +1,21 @@
 {
 	"fill": {
-		"solid": "srgb:0.01569,0.52157,0.96863,1.00000"
+		"solid": "srgb:0.85098,0.01176,0.04314,1.00000"
 	},
 	"groups": [
+		{
+			"layers": [
+				{
+					"image-name": "Sparkles.svg",
+					"name": "Sparkles"
+				}
+			],
+			"shadow": {
+				"kind": "neutral",
+				"opacity": 0.22
+			},
+			"specular": true
+		},
 		{
 			"layers": [
 				{

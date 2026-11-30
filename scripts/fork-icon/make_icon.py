@@ -1,12 +1,19 @@
 """Recolor Recordly's blue icon to crimson, add gold sparkles and an optional avatar badge.
 
 Usage: python3 make_icon.py <blue-1024.png> <out.png> <mac|rounded|flat> [avatar.png]
+       python3 make_icon.py all <upstream-ref> [avatar.png]
 
-The blue masters are the upstream icons (git show c9e62fb3~1:<path>):
-public/app-icons/recordlymac-1024.png (mac), icons/icons/png/1024x1024.png
-(rounded) and public/app-icons/recordly-1024.png (flat). Needs Pillow and NumPy.
+`all` rewrites every icon in icons/ and public/app-icons/ from the blue masters at
+<upstream-ref>: public/app-icons/recordlymac-512.png (mac) and
+icons/icons/png/1024x1024.png (rounded). Run it from the repository root. Commit
+icons made without the avatar; the badge is for a local build. Needs Pillow and NumPy.
 """
+import io
+import os
+import re
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -178,27 +185,60 @@ def add_avatar_badge(image, avatar_path, badge_size, border, margin):
     return Image.alpha_composite(base, photo)
 
 
-if __name__ == "__main__":
-    source, destination, layout = sys.argv[1], sys.argv[2], sys.argv[3]
-    image = Image.open(source).convert("RGBA")
+# Star centers and radii as fractions of the icon size.
+STARS = {
+    # macOS squircle with transparent margin.
+    "mac": [(0.785, 0.222, 0.07), (0.848, 0.318, 0.024), (0.712, 0.148, 0.014)],
+    # Rounded square with transparent corners.
+    "rounded": [(0.80, 0.20, 0.078), (0.875, 0.30, 0.027), (0.71, 0.12, 0.016)],
+    # Full-bleed square.
+    "flat": [(0.835, 0.165, 0.085), (0.915, 0.275, 0.030), (0.735, 0.085, 0.018)],
+}
+# Badge width, rim and the clearance it keeps from the icon's edge.
+BADGES = {
+    "mac": (0.24, 0.015, 0.03),
+    "rounded": (0.26, 0.015, 0.03),
+    "flat": (0.27, 0.015, 0.03),
+}
+
+
+def make(image, layout, avatar_path=None):
+    image = image.convert("RGBA")
     if image.size[0] != 1024:
         image = image.resize((1024, 1024), Image.LANCZOS)
-    # Star centers and radii as fractions of the icon size.
-    stars = {
-        # macOS squircle with transparent margin.
-        "mac": [(0.785, 0.222, 0.07), (0.848, 0.318, 0.024), (0.712, 0.148, 0.014)],
-        # Rounded square with transparent corners.
-        "rounded": [(0.80, 0.20, 0.078), (0.875, 0.30, 0.027), (0.71, 0.12, 0.016)],
-        # Full-bleed square.
-        "flat": [(0.835, 0.165, 0.085), (0.915, 0.275, 0.030), (0.735, 0.085, 0.018)],
-    }[layout]
-    # Badge width, rim and the clearance it keeps from the icon's edge.
-    badge = {
-        "mac": (0.24, 0.015, 0.03),
-        "rounded": (0.26, 0.015, 0.03),
-        "flat": (0.27, 0.015, 0.03),
-    }[layout]
-    icon = add_sparkles(recolor(image), stars)
-    if len(sys.argv) > 4:
-        icon = add_avatar_badge(icon, sys.argv[4], *badge)
-    icon.save(destination)
+    icon = add_sparkles(recolor(image), STARS[layout])
+    if avatar_path:
+        icon = add_avatar_badge(icon, avatar_path, *BADGES[layout])
+    return icon
+
+
+def make_all(ref, avatar_path=None):
+    def git(*args):
+        return subprocess.run(["git", *args], check=True, capture_output=True).stdout
+
+    def master(path):
+        return Image.open(io.BytesIO(git("show", f"{ref}:{path}")))
+
+    rounded = make(master("icons/icons/png/1024x1024.png"), "rounded", avatar_path)
+    mac = make(master("public/app-icons/recordlymac-512.png"), "mac", avatar_path)
+    for path in git("ls-tree", "--name-only", ref, "icons/icons/png/", "public/app-icons/").decode().split():
+        match = re.fullmatch(r"(?:(\d+)x\1|recordly-(\d+)|recordlymac-(\d+))\.png", os.path.basename(path))
+        if match:
+            size = int(next(group for group in match.groups() if group))
+            source = mac if match.group(3) else rounded
+            source.resize((size, size), Image.LANCZOS).save(path)
+    with tempfile.TemporaryDirectory() as directory:
+        iconset = os.path.join(directory, "icon.iconset")
+        os.mkdir(iconset)
+        for size in (16, 32, 128, 256, 512):
+            rounded.resize((size, size), Image.LANCZOS).save(f"{iconset}/icon_{size}x{size}.png")
+            rounded.resize((size * 2, size * 2), Image.LANCZOS).save(f"{iconset}/icon_{size}x{size}@2x.png")
+        subprocess.run(["iconutil", "-c", "icns", iconset, "-o", "icons/icons/mac/icon.icns"], check=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "all":
+        make_all(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    else:
+        source, destination, layout = sys.argv[1], sys.argv[2], sys.argv[3]
+        make(Image.open(source), layout, sys.argv[4] if len(sys.argv) > 4 else None).save(destination)
