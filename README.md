@@ -1,6 +1,82 @@
 Language: EN | [简中](README.zh-CN.md)
 
 <p align="center">
+  <img width="168" alt="The Recordly mark in red with gold sparkles" src="public/app-icons/recordlymac-512.png" />
+</p>
+
+<h1 align="center">Recordly for macOS, with a few fixes</h1>
+
+<p align="center">
+  A fork of <a href="https://github.com/webadderallorg/Recordly">Recordly</a> 2.0 that keeps exported audio in sync with the video, records windows and areas with a fraction of the memory, and never updates itself.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-111827?style=for-the-badge" alt="macOS on Apple Silicon" />
+  <img src="https://img.shields.io/badge/license-AGPL--3.0-dc2626?style=for-the-badge" alt="AGPL 3.0 license" />
+</p>
+
+## What this fork changes
+
+| | Recordly 2.0 | This fork |
+| --- | --- | --- |
+| **Exports** | When an export mixes the audio itself, for example with a speed change, an audio region or a changed track volume, the audio lands 44 ms after the video. | Exported audio lines up with the video. |
+| **Window and area recordings** | The helper captures the whole display and crops every frame in software. While it records a 1440 × 960 window for 6 seconds, the capture helper peaks at 232 MB of memory and uses 0.9 s of CPU. | ScreenCaptureKit crops the display itself. The same recording peaks at 14 MB and uses 0.3 s of CPU, at the same 58 fps. |
+| **Sharpness** | On a 1x display, a window with an odd width or height is scaled by a fraction of a pixel and blurs. | Crops land on whole screen pixels. |
+| **Updates** | Updates itself from upstream releases. | Never updates itself. Rebuild the fork to update. |
+
+It also uses Inter for the interface, Berkeley Mono for code when it is installed, and a red icon with gold sparkles so it is easy to tell apart from an official install.
+
+The two fixes are open upstream as [#1088](https://github.com/webadderallorg/Recordly/pull/1088) and [#1089](https://github.com/webadderallorg/Recordly/pull/1089).
+
+## Why exported audio was late
+
+Every AAC file starts with encoder priming. The macOS recorder's files have 2112 samples of it, 44 ms at 48 kHz, and the container marks where the real audio starts. When an export mixes audio, it decodes each file with WebCodecs, and it kept everything the decoder returned, priming included. Exported audio landed 44 ms after the video while the editor preview played in sync. The fork drops the frames decoded before each stream's start time, read from the track that is actually decoded.
+
+## Lighter, sharper window and area recordings
+
+To record a window or an area, Recordly 2.0 captures the whole display, which is a 3456 × 2234 BGRA frame on a 16-inch MacBook Pro, and cuts the window out of every frame with Core Image. The fork sets ScreenCaptureKit's `sourceRect` instead, so frames arrive at the recording's size and the crop follows the window as it moves.
+
+Recordly 2.0 also rounds the crop down to an even number of pixels and scales the window into it. On a 1x display, a window with an odd width or height comes out blurred. The fork snaps the crop to whole pixels and trims it to an even size, so a recording holds the screen's own pixels.
+
+![A 401 by 301 point window recorded on a 1x display](docs/media/fork/odd-width-window.png)
+
+## Build and install (Apple Silicon)
+
+```bash
+brew install pkgconf cmake
+git clone https://github.com/Kevin-Liu-01/Recordly.git
+cd Recordly
+npm ci
+npx tsc && npx vite build --config vite.config.ts && npm run normalize:electron-main-cjs
+npx electron-builder --mac dir --arm64 --publish never -c.mac.notarize=false
+```
+
+`npm ci` builds FFmpeg and the speech-to-text runtime from source, which needs `pkg-config` and CMake and takes several minutes.
+
+Quit Recordly and copy `release/mac-arm64/Recordly.app` to `/Applications`. The first recording asks for Screen & System Audio Recording, Accessibility, and Microphone or Camera when they are turned on.
+
+Add `-c.mac.identity="<codesigning identity>"` to the `electron-builder` command to sign every build with the same identity, so macOS keeps those permissions across rebuilds. If permissions stop working after the signature changes, run `tccutil reset All dev.recordly.app` and reopen Recordly.
+
+## Staying in sync with upstream
+
+```bash
+git remote add upstream https://github.com/webadderallorg/Recordly.git
+git fetch upstream
+git merge upstream/main
+```
+
+Upstream rewrote its history for 2.0, so this fork was rebuilt on top of it. The 1.4-based fork is kept on the [`fork-1.4`](https://github.com/Kevin-Liu-01/Recordly/tree/fork-1.4) branch.
+
+## Credits and license
+
+Recordly is made by [webadderall](https://github.com/webadderall) and contributors and is licensed under [AGPL-3.0](LICENSE). This fork's changes are released under the same license. Inter is by Rasmus Andersson under the SIL Open Font License and ships in `src/assets/fonts/inter`. Berkeley Mono is a commercial font and is not included; without it, code text uses the system monospace font. Sign-in, cloud sharing and announcements still use upstream's services.
+
+---
+
+> [!NOTE]
+> The rest of this file is the original Recordly README. Its download links point to upstream's official releases, which do not include this fork's changes.
+
+<p align="center">
   <img width="220" alt="Recordly Logo" src="https://github.com/user-attachments/assets/414b8838-6731-45d4-a815-6e3c0aa1fe52" />
 </p>
 
