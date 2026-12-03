@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { RecordlyMark } from "@/components/ui/RecordlyMark";
 import type { useI18n } from "@/contexts/I18nContext";
 import { captureProjectThumbnailCanvas } from "@/lib/projectThumbnailCanvas";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { CloudShareButton } from "../cloud/CloudShareButton";
 import { ExportSettingsMenu } from "../ExportSettingsMenu";
 import type { useExportDimensions } from "../export/useExportDimensions";
@@ -53,8 +54,9 @@ export function EditorExportMenu(props: Props) {
 	const { t: uiText } = useUiLocale();
 	const shareLinkLabel = uiText("ui.createShareLink");
 	const saveToDeviceLabel = uiText("ui.saveToDevice", "Save to device");
-	const { publishDestination: destination, setPublishDestination: setDestination } =
-		props.exportSettings;
+	const { publishDestination, setPublishDestination: setDestination } = props.exportSettings;
+	// This fork has no share links, so Publish always saves to the device.
+	const destination = LOCAL_ONLY ? "local" : publishDestination;
 	const [shareBusy, setShareBusy] = useState(false);
 	const [hasStartedShare, setHasStartedShare] = useState(false);
 	const [shareContainer, setShareContainer] = useState<HTMLDivElement | null>(null);
@@ -255,7 +257,7 @@ export function EditorExportMenu(props: Props) {
 							ref={contentRef}
 							className="publish-menu-scroll max-h-[inherit] overflow-y-auto"
 						>
-							{(!isExporting || destination === "link") && (
+							{!LOCAL_ONLY && (!isExporting || destination === "link") && (
 								<div className="p-5 space-y-3">
 									<h2 className="text-sm font-semibold">
 										{uiText("ui.publish")}
@@ -330,7 +332,7 @@ export function EditorExportMenu(props: Props) {
 				</PopoverContent>
 			</Popover>
 			{/* Keep the controller and unsaved project's link alive when Publish closes. */}
-			{(hasStartedShare || (destination === "link" && publishMenuOpen)) && (
+			{!LOCAL_ONLY && (hasStartedShare || (destination === "link" && publishMenuOpen)) && (
 				<CloudShareButton
 					inline
 					projectPath={props.projectPath}

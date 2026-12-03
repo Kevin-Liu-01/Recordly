@@ -8,6 +8,7 @@ import { House, ArrowCounterClockwise as Undo2 } from "@/components/ui/icons";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import type { useI18n } from "@/contexts/I18nContext";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import type { useExportDimensions } from "../export/useExportDimensions";
 import type { useExportSession } from "../export/useExportSession";
 import type { useExportSettings } from "../export/useExportSettings";
@@ -199,12 +200,14 @@ export function EditorHeader(props: Props) {
 
 			<div className="editor-header-end sliding-highlight-group flex min-w-0 items-center justify-self-end gap-3">
 				<SlidingHighlight items=".button--ghost" />
-				<UpgradeButton
-					label={uiText("billing.upgradeButtonLabel", "Upgrade")}
-					variant="secondary"
-					size="sm"
-					className="h-9 gap-1.5"
-				/>
+				{!LOCAL_ONLY && (
+					<UpgradeButton
+						label={uiText("billing.upgradeButtonLabel", "Upgrade")}
+						variant="secondary"
+						size="sm"
+						className="h-9 gap-1.5"
+					/>
+				)}
 				<div className="flex items-center gap-1">
 					<Button
 						type="button"
@@ -230,11 +233,13 @@ export function EditorHeader(props: Props) {
 					</Button>
 				</div>
 				<Separator orientation="vertical" className="h-5 shrink-0 self-center" />
-				<FeedbackDialog
-					showLabel={false}
-					className="h-9 w-9 min-w-9"
-					onSignIn={props.onRequestFeedbackSignIn}
-				/>
+				{!LOCAL_ONLY && (
+					<FeedbackDialog
+						showLabel={false}
+						className="h-9 w-9 min-w-9"
+						onSignIn={props.onRequestFeedbackSignIn}
+					/>
+				)}
 				<EditorExportMenu
 					t={t}
 					videoPlaybackRef={props.videoPlaybackRef}
@@ -268,7 +273,7 @@ export function EditorHeader(props: Props) {
 					authToken={props.authToken}
 					accountId={props.accountId}
 				/>
-				<AppUpdateButton />
+				{!LOCAL_ONLY && <AppUpdateButton />}
 			</div>
 		</AppFrameHeader>
 	);

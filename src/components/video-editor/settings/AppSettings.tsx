@@ -11,6 +11,7 @@ import { SettingsCategory, SettingsSections } from "@/components/video-editor/Se
 import { useI18n } from "@/contexts/I18nContext";
 import type { AppLocale } from "@/i18n/config";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 
 import { DeveloperMotionSettings, developerMotionSettingsKeys } from "./DeveloperMotionSettings";
 import { MotionPresetCards } from "./MotionPresetCards";
@@ -90,9 +91,11 @@ export function AppSettings(props: Props) {
 					: ["general", "shortcuts", "account", "permissions", "motion"]
 			}
 		>
-			<SettingsCategory category="account">
-				<AccountSettings key={accountUser?.id ?? "signed-out"} user={accountUser} />
-			</SettingsCategory>
+			{!LOCAL_ONLY && (
+				<SettingsCategory category="account">
+					<AccountSettings key={accountUser?.id ?? "signed-out"} user={accountUser} />
+				</SettingsCategory>
+			)}
 			<SettingsCategory category={["permissions", "recording"]}>
 				<RecordingPermissionsSettings
 					onReview={onShowOnboarding ? () => onShowOnboarding() : undefined}

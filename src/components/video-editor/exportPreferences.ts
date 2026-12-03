@@ -9,6 +9,7 @@ import type {
 	GifSizePreset,
 } from "@/lib/exporter";
 import { isValidMp4FrameRate } from "@/lib/exporter/types";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { isValidCustomExportResolution } from "./exportDimensions";
 
 export interface ExportPreferences {
@@ -94,7 +95,8 @@ export function normalizeExportPreferences(raw: Partial<ExportPreferences>): Exp
 			raw.gifSizePreset === "original"
 				? raw.gifSizePreset
 				: "medium",
-		publishDestination: raw.publishDestination === "local" ? "local" : "link",
+		// This fork has no share links, so exports always save to the device.
+		publishDestination: LOCAL_ONLY || raw.publishDestination === "local" ? "local" : "link",
 		includeCaptionSidecar: raw.includeCaptionSidecar === true,
 	};
 }

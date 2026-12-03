@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/icons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/contexts/I18nContext";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { useScrollFade } from "./settings/useScrollFade";
 
 export type SettingsSection =
@@ -92,7 +93,10 @@ export function SettingsSections({
 	}, []);
 	const panel = useRef<HTMLDivElement>(null);
 	const available = categories.filter(
-		(category) => category !== "developer" || import.meta.env.DEV,
+		(category) =>
+			(category !== "developer" || import.meta.env.DEV) &&
+			// This fork has no account and never updates itself.
+			!(LOCAL_ONLY && (category === "account" || category === "updates")),
 	);
 	const active = available.includes(selected) ? selected : available[0];
 	const scrollFade = useScrollFade(panel, active);

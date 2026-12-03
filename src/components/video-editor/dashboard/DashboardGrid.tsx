@@ -4,6 +4,7 @@ import { LocalizedError } from "@/components/feedback/LocalizedError";
 import { Button } from "@/components/ui/button";
 import { Cloud, ImageSquare } from "@/components/ui/icons";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { CLOUD_SHARE_ENDPOINT } from "../cloud/endpoint";
 import {
 	getProjectShareLookup,
@@ -208,6 +209,7 @@ export function DashboardGrid({
 				{section === "projects" &&
 					!hasActiveFilters &&
 					authToken &&
+					!LOCAL_ONLY &&
 					CLOUD_SHARE_ENDPOINT && (
 						<RecentSharedVideos
 							key={authToken}
@@ -227,7 +229,7 @@ export function DashboardGrid({
 						onImportFile={onImportFile}
 					/>
 				) : section === "shared" ? (
-					authToken && CLOUD_SHARE_ENDPOINT ? (
+					!LOCAL_ONLY && authToken && CLOUD_SHARE_ENDPOINT ? (
 						<div>
 							<SharedRecordings
 								key={authToken}

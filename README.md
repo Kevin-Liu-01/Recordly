@@ -7,7 +7,7 @@ Language: EN | [简中](README.zh-CN.md)
 <h1 align="center">Recordly for macOS, with a few fixes</h1>
 
 <p align="center">
-  A fork of <a href="https://github.com/webadderallorg/Recordly">Recordly</a> 2.0 that keeps exported audio in sync with the video, records windows and areas with a fraction of the memory, and never updates itself.
+  A fork of <a href="https://github.com/webadderallorg/Recordly">Recordly</a> 2.0 that keeps exported audio in sync with the video, records windows and areas with a fraction of the memory, never updates itself, and leaves out the account, upgrade prompts and announcements.
 </p>
 
 <p align="center">
@@ -23,8 +23,11 @@ Language: EN | [简中](README.zh-CN.md)
 | **Window and area recordings** | The helper captures the whole display and crops every frame in software. While it records a 1440 × 960 window for 6 seconds, the capture helper peaks at 232 MB of memory and uses 0.9 s of CPU. | ScreenCaptureKit crops the display itself. The same recording peaks at 14 MB and uses 0.3 s of CPU, at the same 58 fps. |
 | **Sharpness** | On a 1x display, a window with an odd width or height is scaled by a fraction of a pixel and blurs. | Crops land on whole screen pixels. |
 | **Updates** | Updates itself from upstream releases. | Never updates itself. Rebuild the fork to update. |
+| **Account and promotions** | Shows sign-in, Upgrade buttons and Plus badges, share links, announcements, a Feedback dialog, error reports to upstream and a first-launch reveal with music. | Shows none of them. |
 
 It also uses Inter for the interface, Berkeley Mono for code when it is installed, and a red icon with gold sparkles so it is easy to tell apart from an official install.
+
+One switch, `LOCAL_ONLY` in `src/shared/localOnly.ts`, turns off updates, the account and the promotions. `src/shared/localOnly.test.tsx` fails when a component or label from one of those features renders without checking it, so a merge from upstream cannot bring one back unnoticed.
 
 The two fixes are open upstream as [#1088](https://github.com/webadderallorg/Recordly/pull/1088) and [#1089](https://github.com/webadderallorg/Recordly/pull/1089).
 
@@ -69,7 +72,7 @@ Upstream rewrote its history for 2.0, so this fork was rebuilt on top of it. The
 
 ## Credits and license
 
-Recordly is made by [webadderall](https://github.com/webadderall) and contributors and is licensed under [AGPL-3.0](LICENSE). This fork's changes are released under the same license. Inter is by Rasmus Andersson under the SIL Open Font License and ships in `src/assets/fonts/inter`. Berkeley Mono is a commercial font and is not included; without it, code text uses the system monospace font. Sign-in, cloud sharing and announcements still use upstream's services.
+Recordly is made by [webadderall](https://github.com/webadderall) and contributors and is licensed under [AGPL-3.0](LICENSE). This fork's changes are released under the same license. Inter is by Rasmus Andersson under the SIL Open Font License and ships in `src/assets/fonts/inter`. Berkeley Mono is a commercial font and is not included; without it, code text uses the system monospace font.
 
 ---
 

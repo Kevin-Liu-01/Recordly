@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ShortcutsProvider } from "../../contexts/ShortcutsContext";
 import { loadAllCustomFonts } from "../../lib/customFonts";
+import { LOCAL_ONLY } from "../../shared/localOnly";
 import { AnnouncementDialog } from "../announcements/AnnouncementDialog";
 import { LiveAnnouncementNotifications } from "../announcements/LiveAnnouncementNotifications";
 import { ShortcutsConfigDialog } from "./ShortcutsConfigDialog";
@@ -19,8 +20,12 @@ export default function EditorWindow() {
 				<VideoEditor />
 				<ShortcutsConfigDialog />
 			</ShortcutsProvider>
-			<AnnouncementDialog audience="editor" />
-			<LiveAnnouncementNotifications audience="editor" />
+			{!LOCAL_ONLY && (
+				<>
+					<AnnouncementDialog audience="editor" />
+					<LiveAnnouncementNotifications audience="editor" />
+				</>
+			)}
 		</>
 	);
 }

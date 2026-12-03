@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SlidingHighlight } from "@/components/ui/sliding-highlight";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
 import { beginAppOperation, recordAppDiagnostic } from "@/lib/feedback/diagnostics";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { AppFrameHeader } from "../layout/AppFrameHeader";
 import { AppUpdateButton } from "../layout/AppUpdateButton";
 import { DashboardAnnouncements } from "./DashboardAnnouncements";
@@ -53,19 +54,21 @@ export function Dashboard(props: DashboardProps) {
 										{model.activeFolder?.name ??
 											(model.section === "settings"
 												? uiText("ui.settings")
-												: model.section === "shared"
+												: !LOCAL_ONLY && model.section === "shared"
 													? uiText("ui.sharedLinks")
 													: uiText("ui.library"))}
 									</span>
 								</div>
 								<div className="sliding-highlight-group flex items-center gap-3">
 									<SlidingHighlight items=".button--ghost" />
-									<UpgradeButton
-										label={uiText("billing.upgradeButtonLabel", "Upgrade")}
-										variant="secondary"
-										size="sm"
-										className="h-9 gap-1.5"
-									/>
+									{!LOCAL_ONLY && (
+										<UpgradeButton
+											label={uiText("billing.upgradeButtonLabel", "Upgrade")}
+											variant="secondary"
+											size="sm"
+											className="h-9 gap-1.5"
+										/>
+									)}
 									{props.editorTitle && (
 										<Button
 											variant="ghost"
@@ -85,15 +88,19 @@ export function Dashboard(props: DashboardProps) {
 											</span>
 										</Button>
 									)}
-									<RecordlyAccountMenu
-										compact
-										placement="header"
-										triggerLabel={uiText("ui.recordlyAccount")}
-										className="size-9 rounded-full"
-										onSignIn={props.onSignIn}
-										onSettings={model.openSettings}
-									/>
-									<AppUpdateButton />
+									{!LOCAL_ONLY && (
+										<>
+											<RecordlyAccountMenu
+												compact
+												placement="header"
+												triggerLabel={uiText("ui.recordlyAccount")}
+												className="size-9 rounded-full"
+												onSignIn={props.onSignIn}
+												onSettings={model.openSettings}
+											/>
+											<AppUpdateButton />
+										</>
+									)}
 								</div>
 							</AppFrameHeader>
 							<div className="flex min-h-0 flex-1">
@@ -101,9 +108,11 @@ export function Dashboard(props: DashboardProps) {
 								<Card className="app-frame-surface my-3 mr-3 flex min-h-0 min-w-0 flex-1 flex-col gap-0 overflow-hidden rounded-3xl bg-surface p-0 shadow-sm">
 									{model.section !== "settings" && model.section !== "shared" && (
 										<>
-											<DashboardAnnouncements
-												config={props.announcementConfig}
-											/>
+											{!LOCAL_ONLY && (
+												<DashboardAnnouncements
+													config={props.announcementConfig}
+												/>
+											)}
 											<DashboardToolbar
 												{...view}
 												title={model.activeFolder?.name}

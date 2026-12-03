@@ -15,6 +15,7 @@ import {
 	systemPreferences,
 	Tray,
 } from "electron";
+import { LOCAL_ONLY } from "../src/shared/localOnly";
 import { hasCompletedOnboarding } from "../src/shared/onboarding";
 import { activateFromDesktopIcon } from "./appActivation";
 import { createAppLinkRelay, findActivationLink, shouldForwardPlainLaunch } from "./appLinkRelay";
@@ -577,6 +578,8 @@ function createRecordingControls() {
 }
 
 function claimFirstRunIntro() {
+	// This fork skips the first-launch reveal and its soundtrack.
+	if (LOCAL_ONLY) return false;
 	if (firstRunIntroStarted || (process.platform !== "darwin" && process.platform !== "win32"))
 		return false;
 	firstRunIntroStarted = true;

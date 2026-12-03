@@ -6,6 +6,7 @@ import {
 	saveSkippedOnboardingSignIn,
 } from "@/lib/auth/onboardingSignIn";
 import { hasRequiredRecordingPermissions } from "@/lib/recordingPermissions";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { hasCompletedOnboarding, ONBOARDING_COMPLETED_KEY } from "@/shared/onboarding";
 import { RecordingPermissionsDialog } from "./RecordingPermissionsDialog";
 import { RecordlySignInDialog } from "./RecordlySignInDialog";
@@ -196,10 +197,12 @@ export function OnboardingController({
 	if (standalone && startWithPermissions && !preview && !ready) return null;
 
 	if (
-		startWithPermissions &&
-		!finishStartup &&
-		!preview &&
-		hasCompletedOnboarding(loadAppSetting) &&
+		// This fork has no sign-in, so onboarding is the permissions check alone.
+		(LOCAL_ONLY ||
+			(startWithPermissions &&
+				!finishStartup &&
+				!preview &&
+				hasCompletedOnboarding(loadAppSetting))) &&
 		(standalone || inlineFallback)
 	)
 		return (
@@ -215,7 +218,7 @@ export function OnboardingController({
 			/>
 		);
 
-	return standalone || inlineFallback ? (
+	return !LOCAL_ONLY && (standalone || inlineFallback) ? (
 		<RecordlySignInDialog
 			onboarding
 			finishDisabled={!preview && (!ready || authCallbackPending)}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/contexts/I18nContext";
 import { supportsHudCaptureProtection } from "@/lib/hudCaptureProtection";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { SettingsRow } from "../SettingsRow";
 import { SettingsCategory, type SettingsSection, SettingsSections } from "../SettingsSections";
 import { AppUpdateSettings } from "./AppUpdateSettings";
@@ -132,9 +133,11 @@ export function DashboardSettings({
 			</h1>
 			<SettingsSections
 				variant="tabs"
-				sidebarHeader={(select) => (
-					<SettingsSidebarFooter onAccount={() => select("account")} />
-				)}
+				sidebarHeader={
+					LOCAL_ONLY
+						? undefined
+						: (select) => <SettingsSidebarFooter onAccount={() => select("account")} />
+				}
 				initialCategory={
 					initialCategory === "appearance" ||
 					initialCategory === "files" ||
@@ -410,9 +413,11 @@ export function DashboardSettings({
 						</Button>
 					)}
 				</SettingsCategory>
-				<SettingsCategory category="general">
-					<AppUpdateSettings />
-				</SettingsCategory>
+				{!LOCAL_ONLY && (
+					<SettingsCategory category="general">
+						<AppUpdateSettings />
+					</SettingsCategory>
+				)}
 				<SettingsCategory category="developer">
 					{import.meta.env.DEV && (
 						<div className="settings-group">

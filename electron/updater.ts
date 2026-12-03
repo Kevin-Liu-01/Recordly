@@ -3,6 +3,7 @@ import path from "node:path";
 import type { MessageBoxOptions, MessageBoxReturnValue } from "electron";
 import { app, BrowserWindow, dialog, shell } from "electron";
 import { autoUpdater } from "electron-updater";
+import { LOCAL_ONLY } from "../src/shared/localOnly";
 import { USER_DATA_PATH } from "./appPaths";
 import { readAppSetting, writeAppSetting } from "./appSettingsStore";
 import { nativeNumber, nativeT } from "./nativeI18n";
@@ -13,7 +14,7 @@ const INITIAL_UPDATE_CHECK_DELAY_MS = 1500;
 export const UPDATE_REMINDER_DELAY_MS = 3 * 60 * 60 * 1000;
 // This fork carries its own capture fixes, so an upstream release must never
 // replace it. Updates come from rebuilding the fork.
-const AUTO_UPDATES_DISABLED = true;
+const AUTO_UPDATES_DISABLED = LOCAL_ONLY;
 const UPDATE_FEED_URL_OVERRIDE = process.env.RECORDLY_UPDATE_FEED_URL?.trim() ?? "";
 const UPDATER_LOG_PATH =
 	process.env.RECORDLY_UPDATER_LOG_PATH?.trim() || path.join(USER_DATA_PATH, "updater.log");

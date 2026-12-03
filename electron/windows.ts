@@ -8,6 +8,7 @@ import {
 	shouldProtectHudCapture,
 	supportsHudCaptureProtection,
 } from "../src/lib/hudCaptureProtection";
+import { LOCAL_ONLY } from "../src/shared/localOnly";
 import { USER_DATA_PATH } from "./appPaths";
 import { registerDesktopPresenceWindow } from "./desktopPresence";
 import { resolveEditorStartupView } from "./editorStartupView";
@@ -1447,7 +1448,8 @@ export function showOnboardingWindow(options?: {
 	startup?: boolean;
 	permissionsOnly?: boolean;
 }): BrowserWindow {
-	const permissionsOnly = options?.permissionsOnly === true;
+	// This fork has no sign-in, so every onboarding window is the permissions check.
+	const permissionsOnly = LOCAL_ONLY || options?.permissionsOnly === true;
 	const query = {
 		windowType: "onboarding",
 		...(options?.startup ? { startup: "1" } : {}),

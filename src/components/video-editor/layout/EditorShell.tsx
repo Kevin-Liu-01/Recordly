@@ -11,6 +11,7 @@ import { LoadingTransition } from "@/components/ui/loading-transition";
 import { Toaster } from "@/components/ui/toast";
 import type { useI18n } from "@/contexts/I18nContext";
 import { getStartupView } from "@/lib/startupView";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { RECORDING_DRAG_TYPE } from "@/types/recordingLibrary";
 import { getProjectShareRevision } from "../cloud/projectShareLinks";
 import { DashboardSettingsContext } from "../dashboard/DashboardSettings";
@@ -286,9 +287,13 @@ export function EditorShell(props: Props) {
 	);
 	const editorDialogs = (
 		<AccountProfileContext.Provider value={auth.user}>
-			<PricingModal
-				onSignIn={() => requestSignIn(auth.user ? "reauthenticate" : "account", "pricing")}
-			/>
+			{!LOCAL_ONLY && (
+				<PricingModal
+					onSignIn={() =>
+						requestSignIn(auth.user ? "reauthenticate" : "account", "pricing")
+					}
+				/>
+			)}
 			<DashboardSettingsContext.Provider value={dashboardSettingsContent}>
 				<AppSettingsDialog
 					open={appSettingsOpen}
@@ -415,7 +420,7 @@ export function EditorShell(props: Props) {
 						accountId={auth.user?.id}
 						revealExportedFile={dialogActions.revealExportedFile}
 					/>
-					<EditorAnnouncementBanner />
+					{!LOCAL_ONLY && <EditorAnnouncementBanner />}
 					<div
 						className="relative flex min-h-0 flex-1 flex-col"
 						onPointerDownCapture={(event) => {
@@ -614,16 +619,18 @@ export function EditorShell(props: Props) {
 				/>
 			)}
 
-			<RecordlySignInDialog
-				open={signInOpen}
-				onOpenChange={handleSignInOpenChange}
-				reason={signInReason}
-				authenticationVersion={auth.callbackVersion}
-				user={auth.user}
-				configured={auth.configured}
-				callbackError={auth.callbackError}
-				onAuthenticated={handleAuthenticated}
-			/>
+			{!LOCAL_ONLY && (
+				<RecordlySignInDialog
+					open={signInOpen}
+					onOpenChange={handleSignInOpenChange}
+					reason={signInReason}
+					authenticationVersion={auth.callbackVersion}
+					user={auth.user}
+					configured={auth.configured}
+					callbackError={auth.callbackError}
+					onAuthenticated={handleAuthenticated}
+				/>
+			)}
 			{editorDialogs}
 			{onboarding}
 			<Toaster className="pointer-events-auto" />

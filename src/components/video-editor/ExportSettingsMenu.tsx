@@ -16,6 +16,7 @@ import type {
 	GifSizePreset,
 } from "@/lib/exporter";
 import { GIF_FRAME_RATES, GIF_SIZE_PRESETS, MP4_FRAME_RATES } from "@/lib/exporter";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import type { GifSizeEstimateState } from "./export/useGifSizeEstimate";
 import { isValidCustomExportResolution } from "./exportDimensions";
 import { GifOptimizeSizeCheckbox } from "./GifOptimizeSizeCheckbox";
@@ -300,7 +301,7 @@ export function ExportSettingsMenu({
 								)}
 							</>
 						)}
-						{showCaptionSidecarOption && (
+						{showCaptionSidecarOption && !LOCAL_ONLY && (
 							<div>
 								<Switch
 									checked={captionFilesAvailable && includeCaptionSidecar}
@@ -376,7 +377,7 @@ export function ExportSettingsMenu({
 						)}
 					</div>
 				)}
-				{import.meta.env.PROD && billing?.status?.billing.plan !== "pro" && (
+				{!LOCAL_ONLY && import.meta.env.PROD && billing?.status?.billing.plan !== "pro" && (
 					<div className="space-y-1">
 						<p className="text-xs text-muted">
 							<Button

@@ -18,6 +18,9 @@ import {
 	DEFAULT_WINDOW_PADDING,
 } from "./types";
 
+// These tests cover upstream behavior, so they run with the fork's switch off.
+vi.mock("@/shared/localOnly", () => ({ LOCAL_ONLY: false }));
+
 describe("border radius preferences", () => {
 	it("migrates legacy pixels once and marks the stored unit", () => {
 		expect(normalizeEditorPreferences({ borderRadius: 54 })).toMatchObject({

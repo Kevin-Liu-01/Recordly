@@ -24,6 +24,8 @@ vi.mock("electron-updater", () => ({
 	}),
 }));
 vi.mock("node:fs", () => ({ default: { mkdirSync: vi.fn(), appendFileSync: vi.fn() } }));
+// These tests cover upstream behavior, so they run with the fork's switch off.
+vi.mock("../src/shared/localOnly", () => ({ LOCAL_ONLY: false }));
 vi.mock("./nativeI18n", () => ({
 	nativeT: (key: string) => key,
 	nativeNumber: (value: number) => new Intl.NumberFormat("en").format(value),

@@ -63,6 +63,8 @@ class FakeWindow extends EventEmitter {
 vi.mock("electron", () => ({ ...electron, BrowserWindow: FakeWindow }));
 vi.mock("node:module", () => ({ createRequire: () => () => electron }));
 vi.mock("./appPaths", () => ({ USER_DATA_PATH: "/tmp/recordly-onboarding-test" }));
+// These tests cover upstream behavior, so they run with the fork's switch off.
+vi.mock("../src/shared/localOnly", () => ({ LOCAL_ONLY: false }));
 vi.mock("./desktopPresence", () => ({ registerDesktopPresenceWindow: vi.fn() }));
 vi.mock("./ipc/state", () => ({}));
 vi.mock("./ipc/register/permissionAccessory", () => ({

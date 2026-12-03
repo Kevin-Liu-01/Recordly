@@ -1,4 +1,5 @@
 import { ipcMain } from "electron";
+import { LOCAL_ONLY } from "../../../src/shared/localOnly";
 
 const DEFAULT_ANNOUNCEMENT_FEED_URL =
 	"https://raw.githubusercontent.com/webadderallorg/Recordly/main/announcements.json";
@@ -13,7 +14,8 @@ let pendingFetch: Promise<unknown> | null = null;
 
 function getAnnouncementFeedUrl(): string | null {
 	const configuredUrl = process.env.RECORDLY_ANNOUNCEMENTS_URL?.trim();
-	if (configuredUrl?.toLowerCase() === "off") {
+	// This fork shows no announcements, so it never fetches them.
+	if (LOCAL_ONLY || configuredUrl?.toLowerCase() === "off") {
 		return null;
 	}
 

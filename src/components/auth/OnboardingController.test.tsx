@@ -65,6 +65,8 @@ vi.mock("@/lib/appSettings", () => ({
 	},
 }));
 vi.mock("./RecordlySignInDialog", () => ({ RecordlySignInDialog: () => null }));
+// These tests cover upstream behavior, so they run with the fork's switch off.
+vi.mock("@/shared/localOnly", () => ({ LOCAL_ONLY: false }));
 vi.mock("./RecordingPermissionsDialog", () => ({ RecordingPermissionsDialog: () => null }));
 vi.mock("./useRecordlyAuth", () => ({ useRecordlyAuth: vi.fn() }));
 

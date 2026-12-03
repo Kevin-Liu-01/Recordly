@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SlidingDropdownMenu } from "@/components/ui/dropdown-menu";
 import { Check, DotsThree, FolderSimple, Plus } from "@/components/ui/icons";
 import { useI18n as useUiLocale } from "@/contexts/I18nContext";
+import { LOCAL_ONLY } from "@/shared/localOnly";
 import { CloudShareButton } from "../cloud/CloudShareButton";
 import {
 	isProjectShareStale,
@@ -246,7 +247,7 @@ export function ProjectCard({
 								{staleShare ? uiText("ui.changesUnpublished") : uiText("ui.shared")}
 							</button>
 						)}
-						{!webUrl && !shareUrl && !entry.rawSource && (
+						{!LOCAL_ONLY && !webUrl && !shareUrl && !entry.rawSource && (
 							<span className="rounded-full bg-default/50 px-2 py-1 text-xs text-muted-foreground">
 								{uiText("ui.localOnly")}
 							</span>
@@ -355,7 +356,7 @@ export function ProjectCard({
 									>
 										{uiText("ui.rename")}
 									</Dropdown.Item>
-									{!entry.rawSource && (
+									{!LOCAL_ONLY && !entry.rawSource && (
 										<Dropdown.Item
 											id="share"
 											onAction={() =>
@@ -411,7 +412,7 @@ export function ProjectCard({
 					</Dropdown.Popover>
 				</Dropdown>
 			</div>
-			{showShareLink && shareUrl && (
+			{!LOCAL_ONLY && showShareLink && shareUrl && (
 				<CloudShareButton
 					hideTrigger
 					projectPath={entry.path}
